@@ -73,7 +73,7 @@ func (g *GeckoCodec) Encode(b []byte, write func(datagram []byte) error) error {
 	chunks := geckoMinChunks + rand2.IntN(geckoMaxChunks-geckoMinChunks+1)
 	chunkSize := len(b) / chunks
 	msgID := uint8(g.msgIDCounter.Add(1))
-	for i := 0; i < chunks; i++ {
+	for i := range chunks {
 		start := i * chunkSize
 		end := len(b)
 		if i < chunks-1 {
@@ -103,10 +103,7 @@ func (g *GeckoCodec) Encode(b []byte, write func(datagram []byte) error) error {
 
 func (g *GeckoCodec) randomPadLen(chunkLen int) uint16 {
 	base := salamanderSaltLen + geckoHeaderLen + chunkLen
-	lo := g.minPacketSize
-	if base > lo {
-		lo = base
-	}
+	lo := max(base, g.minPacketSize)
 	if lo > g.maxPacketSize {
 		return 0
 	}
